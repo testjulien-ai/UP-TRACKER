@@ -144,8 +144,10 @@ input[type=date]{-webkit-appearance:none;appearance:none}
 .preview .pt{display:flex;justify-content:space-between;align-items:baseline;margin-top:8px;padding-top:8px;border-top:1px solid var(--line)}
 .preview .pt span{font-weight:600}
 .preview b{font-size:28px;font-weight:300;letter-spacing:-.02em;white-space:nowrap;font-variant-numeric:tabular-nums}
-.go{position:sticky;bottom:calc(82px + env(safe-area-inset-bottom));box-shadow:0 6px 20px rgba(0,0,0,.12);width:100%;min-height:54px;border:0;border-radius:999px;background:var(--ink);color:var(--bg);font:700 16px Manrope,system-ui,sans-serif;cursor:pointer;margin-bottom:24px}
-.go:disabled{opacity:.2;cursor:default}
+.go{width:100%;min-height:54px;border:0;border-radius:999px;background:var(--ink);color:var(--bg);font:700 16px Manrope,system-ui,sans-serif;cursor:pointer;margin-bottom:24px}
+.go:not(:disabled){position:sticky;bottom:calc(82px + env(safe-area-inset-bottom));box-shadow:0 6px 20px rgba(0,0,0,.14);z-index:5}
+.go:disabled{background:var(--soft);color:var(--mut);cursor:default}
+body.typing .go{position:static;box-shadow:none}
 
 /* paie */
 .slip{border:1px solid var(--line);border-radius:18px;padding:6px 16px 14px;margin-bottom:8px}
@@ -679,6 +681,8 @@ function go(t){tab=t;document.body.className='v-'+t;
   document.querySelectorAll('.tabs button').forEach(b=>b.dataset.t===t?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
   try{localStorage.setItem(KEY+'-tab',t)}catch(e){}
   render();try{window.scrollTo({top:0})}catch(e){}setTimeout(center,0);}
+document.addEventListener('focusin',e=>{if(e.target.matches('input:not([type=checkbox]),textarea'))document.body.classList.add('typing')});
+document.addEventListener('focusout',()=>setTimeout(()=>{const a=document.activeElement;if(!a||!a.matches('input:not([type=checkbox]),textarea'))document.body.classList.remove('typing')},50));
 document.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)go(b.dataset.t)});
 try{const t=localStorage.getItem(KEY+'-tab');if(t&&$('v-'+t)&&t!=='saisir'){tab=t;document.body.className='v-'+t;document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id==='v-'+t));document.querySelectorAll('.tabs button').forEach(b=>b.dataset.t===t?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'))}}catch(e){}
 ticks();render();renderLines();setTimeout(center,50);
