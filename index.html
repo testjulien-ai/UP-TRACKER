@@ -407,7 +407,7 @@ textarea.json{width:100%;min-height:110px;margin-top:10px;font:13px/1.4 ui-monos
 <script>
 {
 const $=id=>document.getElementById(id);
-const TYPES=[{k:'P',n:'Prévoyance'},{k:'G',n:'GAV'},{k:'O',n:'OBS'},{k:'A',n:'AVIZEN'},{k:'Z',n:'AVIZEN pro'},{k:'E',n:'Entourage'},{k:'S',n:'Santé'},{k:'R',n:'PER'},{k:'U',n:'PU PER',pu:1},{k:'V',n:'PU AV',pu:1},{k:'C',n:'Client particulier',cl:1},{k:'Q',n:'Client pro',cl:1}];
+const TYPES=[{k:'P',n:'Prévoyance'},{k:'G',n:'GAV'},{k:'O',n:'OBS'},{k:'A',n:'AVIZEN'},{k:'Z',n:'AVIZEN pro'},{k:'E',n:'Entourage'},{k:'M',n:'MAPA'},{k:'S',n:'Santé'},{k:'R',n:'PER'},{k:'U',n:'PU PER',pu:1},{k:'V',n:'PU AV',pu:1},{k:'C',n:'Client particulier',cl:1},{k:'Q',n:'Client pro',cl:1}];
 const isCl=k=>k==='C'||k==='Q';
 const nextM=s=>{const y=+s.slice(0,4),m=+s.slice(5,7);return m===12?`${y+1}-01-01`:`${y}-${String(m+1).padStart(2,'0')}-01`};
 const ud=d=>isCl(d.t)?nextM(d.d):d.d; // les UP bonus nouveau client comptent le mois suivant
@@ -489,7 +489,7 @@ function pay(y,m){ // paie versée au mois m de l'année y
 function renderApe(){
   const q=Math.floor(M/3),P3=[[new Date(Y,M,1),new Date(Y,M+1,1)],[new Date(Y,q*3,1),new Date(Y,q*3+3,1)],[new Date(Y,0,1),new Date(Y+1,0,1)]];
   const sumP=(ts,a,b)=>{const A=iso(a),B=iso(b),L=S.deals.filter(d=>ts.includes(d.t)&&d.d>=A&&d.d<B);return{v:L.reduce((x,d)=>x+d.p,0),n:L.length}};
-  const rows=[['APE prévoyance','GAV, OBS, AVIZEN, Entourage (×11)',['P','G','O','A','Z','E']],['APE santé','Santé (×6,8)',['S']],['Versements PER','PER (×6)',['R']]];
+  const rows=[['APE prévoyance','GAV, OBS, Entourage, MAPA, AVIZEN (×11)',['P','G','O','A','Z','E','M']],['APE santé','Santé (×6,8)',['S']],['Versements PER','PER (×6)',['R']]];
   const c=x=>`<td class="${x.v?'':'z'}">${x.v?eur(x.v):'–'}${x.n?`<small>${x.n} contrat${x.n>1?'s':''}</small>`:''}</td>`;
   $('ape').innerHTML=`<thead><tr><th></th><th>${MN[M]}</th><th>T${q+1}</th><th>${Y}</th></tr></thead><tbody>`+
     rows.map(([n,sub,ts])=>`<tr><td>${n}<small>${sub}</small></td>${P3.map(([a,b])=>c(sumP(ts,a,b))).join('')}</tr>`).join('')+'</tbody>';
@@ -523,7 +523,7 @@ function renderPay(){
 function renderTypes(){
   const B=(k,w,sm)=>{const t=TYPES.find(x=>x.k===k);return `<button type="button" data-k="${k}" class="${w}" aria-pressed="${lines.some(l=>l.t===k)}">${t.n}<small>${sm}</small></button>`};
   const cp='×'+dec(S.coef.P);
-  $('types').innerHTML=`<p class="gl">Prévoyance</p>`+B('G','w3',cp)+B('O','w3',cp)+B('E','w3',cp)+B('A','w2',cp)+B('Z','w2',cp)+
+  $('types').innerHTML=`<p class="gl">Prévoyance</p>`+B('G','w3',cp)+B('O','w3',cp)+B('E','w3',cp)+B('M','w3',cp)+B('A','w3',cp)+B('Z','w3',cp)+
     `<p class="gl">Épargne et santé</p>`+B('S','w2','×'+dec(S.coef.S))+B('R','w2','×'+dec(S.coef.R))+
     `<p class="gl">Prime unique (versement ponctuel)</p>`+B('U','w2','coef 1 à '+dec(S.pu.U)+' %')+B('V','w2','coef 1 à '+dec(S.pu.V)+' %');
   document.querySelectorAll('#kind button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===kind));
@@ -785,7 +785,7 @@ function buildReport(y,m){
   const cli=new Set(ds.map(d=>(nm(d).toLowerCase()||'#'+d.id)+'|'+(kd(d)||'part'))).size;
   const nx=ML[(m+1)%12]+(m===11?' '+(y+1):'');
   const ape=ts=>{const L=ds.filter(d=>ts.includes(d.t));return [sum(L,d=>d.p),L.length]};
-  const [aP,nP]=ape(['P','G','O','A','Z','E']),[aS,nS]=ape(['S']),[aR,nR]=ape(['R']);
+  const [aP,nP]=ape(['P','G','O','A','Z','E','M']),[aS,nS]=ape(['S']),[aR,nR]=ape(['R']);
   const pus=ds.filter(d=>isPU(d.t)),q=Math.floor(m/3),qUp=sumBetween(new Date(y,q*3,1),new Date(y,m+1,1)),qBase=S.omp*3;
   const pv=pay(y,m);
   const pl=(n,w)=>`${n} ${w}${n>1?'s':''}`;
