@@ -222,6 +222,14 @@ dialog .note{margin:14px 0 0}
 #cdlg li{grid-template-columns:minmax(0,1fr) auto}
 .x{position:sticky;top:0;float:right;width:40px;height:40px;border:0;border-radius:50%;background:var(--soft);color:var(--ink);font-size:20px;cursor:pointer;z-index:1}
 [hidden]{display:none!important}
+#list li[data-e]{cursor:pointer;border-radius:12px;transition:background .15s}
+#list li[data-e]:active{background:var(--soft)}
+select{width:100%;min-height:48px;font:500 17px Manrope,system-ui,sans-serif;color:var(--ink);background:none;border:0;border-bottom:1.5px solid var(--line);border-radius:0;padding:0;outline:0;-webkit-appearance:none;appearance:none;background-image:linear-gradient(45deg,transparent 50%,currentColor 50%),linear-gradient(135deg,currentColor 50%,transparent 50%);background-position:calc(100% - 12px) 21px,calc(100% - 7px) 21px;background-size:5px 5px;background-repeat:no-repeat}
+#edlg .row3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+#edlg .eup{margin:18px 0 0;padding:14px 16px;border-radius:14px;background:var(--soft);font-size:14px;font-weight:500;color:var(--mut)}
+#edlg .eup b{display:block;font-size:24px;font-weight:300;color:var(--ink);letter-spacing:-.02em}
+#edlg .act button{font-size:14.5px;padding:0 8px;min-width:0}
+#edlg .act .del2{flex:0 0 auto;padding:0 14px;color:#c2410c;border-color:var(--line)}
 .bon{margin:10px 0 0;display:grid;gap:8px}
 .bon p{margin:0;padding:12px 14px;border-radius:14px;background:var(--soft);font-size:14px;line-height:1.45;font-weight:500}
 .bon p b{font-weight:700}.bon p.in b{color:var(--ok)}.bon p.up b{color:var(--acc)}
@@ -270,13 +278,13 @@ textarea.json{width:100%;min-height:110px;margin-top:10px;font:13px/1.4 ui-monos
     </div>
     <p class="msg" id="msg"></p>
     <div class="bon" id="bon" hidden></div>
-    <section><h2>Répartition des UP</h2><div id="split"></div></section>
   </div>
 
   <!-- APE -->
   <div class="view" id="v-ape">
     <section><h2 id="apeH">Mon APE<small>Cumul des primes annuelles et des versements</small></h2><table class="ape" id="ape"></table></section>
     <section><h2 id="apeYH">Mois par mois</h2><table class="ape apey" id="apeY"></table></section>
+    <section><h2>Répartition des UP<small id="splitH"></small></h2><div id="split"></div></section>
   </div>
 
   <!-- SAISIR -->
@@ -322,7 +330,7 @@ textarea.json{width:100%;min-height:110px;margin-top:10px;font:13px/1.4 ui-monos
         <button type="button" data-p="q" class="cl-open"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="9" cy="8" r="3.2"/><path d="M3 19c.8-3.2 3.2-5 6-5s5.2 1.8 6 5M16 5.5a3 3 0 0 1 0 5.6M18 14.4c1.6.6 2.6 2.2 3 4.6"/></svg>Clients du trimestre</button>
       </div>
     </section>
-    <section><h2>Affaires de la période<small id="listH"></small></h2><ul id="list"></ul></section>
+    <section><h2>Affaires de la période<small id="listH"></small><small>Touche une affaire pour la modifier</small></h2><ul id="list"></ul></section>
   </div>
 </main>
 </div>
@@ -343,7 +351,7 @@ textarea.json{width:100%;min-height:110px;margin-top:10px;font:13px/1.4 ui-monos
   <label for="gB">Prime fixe à 160 % (€)</label><input id="gB" inputmode="decimal">
   <p class="grp">Coefficients</p>
   <div class="row2" style="grid-template-columns:repeat(3,minmax(0,1fr))">
-    <div><label for="cP">Prévoyance (GAV, OBS, AVIZEN)</label><input id="cP" inputmode="decimal"></div>
+    <div><label for="cP">Prévoyance (×11)</label><input id="cP" inputmode="decimal"></div>
     <div><label for="cS">Santé</label><input id="cS" inputmode="decimal"></div>
     <div><label for="cR">PER</label><input id="cR" inputmode="decimal"></div>
   </div>
@@ -368,6 +376,26 @@ textarea.json{width:100%;min-height:110px;margin-top:10px;font:13px/1.4 ui-monos
   <div class="act"><button type="button" id="cancel">Annuler</button><button type="button" class="ok" id="save">Enregistrer</button></div>
 </dialog>
 
+<dialog id="edlg"><button type="button" class="x" id="eclose" aria-label="Fermer">×</button>
+  <h2>Modifier l'affaire</h2>
+  <div class="kseg" id="ekind" role="group" aria-label="Type de client" style="margin-top:14px"><button type="button" data-v="part">Particulier</button><button type="button" data-v="pro">Pro</button></div>
+  <div class="row2"><div><label for="efn">Prénom</label><input id="efn" autocomplete="off" autocapitalize="words"></div><div><label for="eln">Nom</label><input id="eln" autocomplete="off" autocapitalize="words"></div></div>
+  <label for="edate">Date de signature</label><input id="edate" type="date">
+  <div id="eCt">
+    <label for="et">Contrat</label><select id="et"></select>
+    <label for="ep" id="epL">Prime annuelle (€)</label><input id="ep" inputmode="decimal" autocomplete="off">
+    <div id="ePu">
+      <label for="ede">Droits d'entrée (%)</label><input id="ede" inputmode="decimal" autocomplete="off">
+      <label>Répartition du versement (%)</label>
+      <div class="row3"><div><label for="emE">Fonds euros</label><input id="emE" readonly tabindex="-1"></div><div><label for="emC">Euro croiss.</label><input id="emC" inputmode="decimal" autocomplete="off"></div><div><label for="emU">UC</label><input id="emU" inputmode="decimal" autocomplete="off"></div></div>
+      <p class="warn" id="eWarn" hidden>Euro croissance + UC ne peuvent pas dépasser 100 %.</p>
+    </div>
+  </div>
+  <p class="note" id="eCl" hidden></p>
+  <div class="eup" id="eUp"></div>
+  <div class="act"><button type="button" class="del2" id="eDel">Supprimer</button><button type="button" id="eCancel">Annuler</button><button type="button" class="ok" id="eSave">Enregistrer</button></div>
+</dialog>
+
 <dialog id="cdlg"><button type="button" class="x" id="cclose" aria-label="Fermer">×</button>
   <h2 id="cH">Clients</h2><p class="sum" id="cSum"></p>
   <div class="kseg" id="cf" role="group" aria-label="Filtrer"><button type="button" data-v="" aria-pressed="true">Tous</button><button type="button" data-v="part" aria-pressed="false">Particuliers</button><button type="button" data-v="pro" aria-pressed="false">Pros</button></div>
@@ -379,7 +407,7 @@ textarea.json{width:100%;min-height:110px;margin-top:10px;font:13px/1.4 ui-monos
 <script>
 {
 const $=id=>document.getElementById(id);
-const TYPES=[{k:'P',n:'Prévoyance'},{k:'G',n:'GAV'},{k:'O',n:'OBS'},{k:'A',n:'AVIZEN'},{k:'Z',n:'AVIZEN pro'},{k:'S',n:'Santé'},{k:'R',n:'PER'},{k:'U',n:'PU PER',pu:1},{k:'V',n:'PU AV',pu:1},{k:'C',n:'Client particulier',cl:1},{k:'Q',n:'Client pro',cl:1}];
+const TYPES=[{k:'P',n:'Prévoyance'},{k:'G',n:'GAV'},{k:'O',n:'OBS'},{k:'A',n:'AVIZEN'},{k:'Z',n:'AVIZEN pro'},{k:'E',n:'Entourage'},{k:'S',n:'Santé'},{k:'R',n:'PER'},{k:'U',n:'PU PER',pu:1},{k:'V',n:'PU AV',pu:1},{k:'C',n:'Client particulier',cl:1},{k:'Q',n:'Client pro',cl:1}];
 const isCl=k=>k==='C'||k==='Q';
 const nextM=s=>{const y=+s.slice(0,4),m=+s.slice(5,7);return m===12?`${y+1}-01-01`:`${y}-${String(m+1).padStart(2,'0')}-01`};
 const ud=d=>isCl(d.t)?nextM(d.d):d.d; // les UP bonus nouveau client comptent le mois suivant
@@ -438,7 +466,7 @@ function renderChips(){
 function center(){const b=$('chips').querySelector('[aria-pressed=true]');if(b)try{b.scrollIntoView({block:'nearest',inline:'center',behavior:'smooth'})}catch(e){}}
 /* période affichée */
 function period(){
-  if(view==='m'){const a=new Date(Y,M,1),b=new Date(Y,M+1,1);
+  if(view==='m'||tab==='ape'||tab==='paie'){const a=new Date(Y,M,1),b=new Date(Y,M+1,1);
     return{a,b,months:1,lbl:a.toLocaleDateString('fr-FR',{month:'long',year:'numeric'})}}
   const q=Math.floor(M/3),a=new Date(Y,q*3,1),b=new Date(Y,q*3+3,1);
   return{a,b,months:3,lbl:`T${Math.floor(a.getMonth()/3)+1} ${a.getFullYear()} · ${a.toLocaleDateString('fr-FR',{month:'short'})} → ${new Date(b-1).toLocaleDateString('fr-FR',{month:'short'})}`}
@@ -461,7 +489,7 @@ function pay(y,m){ // paie versée au mois m de l'année y
 function renderApe(){
   const q=Math.floor(M/3),P3=[[new Date(Y,M,1),new Date(Y,M+1,1)],[new Date(Y,q*3,1),new Date(Y,q*3+3,1)],[new Date(Y,0,1),new Date(Y+1,0,1)]];
   const sumP=(ts,a,b)=>{const A=iso(a),B=iso(b),L=S.deals.filter(d=>ts.includes(d.t)&&d.d>=A&&d.d<B);return{v:L.reduce((x,d)=>x+d.p,0),n:L.length}};
-  const rows=[['APE prévoyance','GAV, OBS, AVIZEN (×11)',['P','G','O','A','Z']],['APE santé','Santé (×6,8)',['S']],['Versements PER','PER (×6)',['R']]];
+  const rows=[['APE prévoyance','GAV, OBS, AVIZEN, Entourage (×11)',['P','G','O','A','Z','E']],['APE santé','Santé (×6,8)',['S']],['Versements PER','PER (×6)',['R']]];
   const c=x=>`<td class="${x.v?'':'z'}">${x.v?eur(x.v):'–'}${x.n?`<small>${x.n} contrat${x.n>1?'s':''}</small>`:''}</td>`;
   $('ape').innerHTML=`<thead><tr><th></th><th>${MN[M]}</th><th>T${q+1}</th><th>${Y}</th></tr></thead><tbody>`+
     rows.map(([n,sub,ts])=>`<tr><td>${n}<small>${sub}</small></td>${P3.map(([a,b])=>c(sumP(ts,a,b))).join('')}</tr>`).join('')+'</tbody>';
@@ -495,7 +523,7 @@ function renderPay(){
 function renderTypes(){
   const B=(k,w,sm)=>{const t=TYPES.find(x=>x.k===k);return `<button type="button" data-k="${k}" class="${w}" aria-pressed="${lines.some(l=>l.t===k)}">${t.n}<small>${sm}</small></button>`};
   const cp='×'+dec(S.coef.P);
-  $('types').innerHTML=`<p class="gl">Prévoyance</p>`+B('G','w2',cp)+B('O','w2',cp)+B('A','w2',cp)+B('Z','w2',cp)+
+  $('types').innerHTML=`<p class="gl">Prévoyance</p>`+B('G','w3',cp)+B('O','w3',cp)+B('E','w3',cp)+B('A','w2',cp)+B('Z','w2',cp)+
     `<p class="gl">Épargne et santé</p>`+B('S','w2','×'+dec(S.coef.S))+B('R','w2','×'+dec(S.coef.R))+
     `<p class="gl">Prime unique (versement ponctuel)</p>`+B('U','w2','coef 1 à '+dec(S.pu.U)+' %')+B('V','w2','coef 1 à '+dec(S.pu.V)+' %');
   document.querySelectorAll('#kind button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===kind));
@@ -584,10 +612,11 @@ function render(){
   renderApe();
   renderPay();
 
-  $('split').innerHTML=TYPES.filter(t=>t.k!=='P'||ds.some(d=>d.t==='P')).map(t=>{
+  $('splitH').textContent=`${P.lbl} · ${fmt(total)} UP`;
+  $('split').innerHTML=TYPES.filter(t=>ds.some(d=>d.t===t.k)).map(t=>{
     const x=ds.filter(d=>d.t===t.k),p=x.reduce((a,d)=>a+d.pts,0),w=total?p/total*100:0;
     return `<div class="bar"><div class="l"><span>${t.cl?(t.k==='C'?'Nouveaux particuliers':'Nouveaux pros'):t.n} <small>· ${x.length}</small></span><b>${fmt(p)} UP</b></div><div class="t"><div class="f" style="width:${w}%"></div></div></div>`;
-  }).join('');
+  }).join('')||'<p class="empty">Aucune UP sur cette période.</p>';
 
   $('listH').textContent=`${ds.length} affaire${ds.length>1?'s':''} · ${fmt(total)} UP`;
   const L=[...ds].sort((a,b)=>b.d.localeCompare(a.d)||b.id-a.id);
@@ -595,7 +624,7 @@ function render(){
     const t=TYPES.find(x=>x.k===d.t);
     const dt=new Date(d.d+'T12:00').toLocaleDateString('fr-FR',{day:'numeric',month:'short'});
     const k=kd(d);
-    return `<li><div><div class="n">${esc(nm(d)||'Client sans nom')}${k?`<span class="tag">${KL[k]}</span>`:''}${isCl(d.t)?'<span class="tag new">Nouveau</span>':''}</div><div class="m">${isCl(d.t)?`Bonus nouveau client · ${eur(d.e||0)} · signé le ${dmy(d.d)}, UP comptés en ${ML[+ud(d).slice(5,7)-1]}`:(isPU(d.t)?`${t.n} · ${fmt(d.p)} € à ${dec(d.de)} %${d.mix?` · ${[d.mix.e?dec(d.mix.e)+' % €':'',d.mix.c?dec(d.mix.c)+' % croiss.':'',d.mix.u?dec(d.mix.u)+' % UC':''].filter(Boolean).join(' / ')}`:''} · dont ${fmt(d.ab||0)} UP d'abondement · ${dt}`:`${t.n} · ${fmt(d.p)} € × ${dec(d.k)} · ${dt}`)}</div></div><div class="p">${fmt(d.pts)}<small>UP</small></div><button class="del" type="button" data-id="${d.id}" aria-label="Supprimer">×</button></li>`;
+    return `<li data-e="${d.id}" tabindex="0"><div><div class="n">${esc(nm(d)||'Client sans nom')}${k?`<span class="tag">${KL[k]}</span>`:''}${isCl(d.t)?'<span class="tag new">Nouveau</span>':''}</div><div class="m">${isCl(d.t)?`Bonus nouveau client · ${eur(d.e||0)} · signé le ${dmy(d.d)}, UP comptés en ${ML[+ud(d).slice(5,7)-1]}`:(isPU(d.t)?`${t.n} · ${fmt(d.p)} € à ${dec(d.de)} %${d.mix?` · ${[d.mix.e?dec(d.mix.e)+' % €':'',d.mix.c?dec(d.mix.c)+' % croiss.':'',d.mix.u?dec(d.mix.u)+' % UC':''].filter(Boolean).join(' / ')}`:''} · dont ${fmt(d.ab||0)} UP d'abondement · ${dt}`:`${t.n} · ${fmt(d.p)} € × ${dec(d.k)} · ${dt}`)}</div></div><div class="p">${fmt(d.pts)}<small>UP</small></div><button class="del" type="button" data-id="${d.id}" aria-label="Supprimer">×</button></li>`;
   }).join(''):'<p class="empty">Aucune affaire sur cette période.</p>';
   renderTypes();preview();
 }
@@ -657,10 +686,42 @@ $('add').addEventListener('click',()=>{
   persist();go('suivi');toast('+'+fmt(pts)+' UP ajoutés'+(added.length>1?` (${added.length} lignes)`:'')+(Math.round(reev)?` · ${reev>0?'+':''}${fmt(reev)} UP ajustés`:'')+(e?` · bonus nouveau client compté le mois suivant`:''),false);
 });
 $('list').addEventListener('click',e=>{
-  const b=e.target.closest('.del');if(!b)return;
+  const b=e.target.closest('.del');if(!b){const li=e.target.closest('li[data-e]');if(li)openEdit(+li.dataset.e);return}
   const i=S.deals.findIndex(d=>String(d.id)===b.dataset.id);if(i<0)return;
   lastDel=S.deals.splice(i,1)[0];recompute(S.deals);persist();render();toast('Affaire supprimée',true);
 });
+/* modification d'une affaire */
+let eid=null,ekind='part';
+function eDraft(){const d=S.deals.find(x=>x.id===eid);if(!d)return null;const cl=isCl(d.t);
+  const n={...d,fn:$('efn').value.trim().slice(0,40),ln:$('eln').value.trim().slice(0,40),kind:ekind,d:$('edate').value||d.d};
+  if(cl){n.t=ekind==='pro'?'Q':'C';const c=S.cli[n.t];n.pts=c.up;n.e=c.e;return n}
+  n.t=$('et').value;n.p=num($('ep').value);
+  if(isPU(n.t)){n.de=num($('ede').value);n.k=coefOf(n.t,n.de);n.b=n.p*n.k;const c=Math.max(0,num($('emC').value)||0),u=Math.max(0,num($('emU').value)||0);n.mix={e:100-c-u,c,u};n.bad=c+u>100}
+  else{n.k=coefOf(n.t);n.pts=n.p*n.k;delete n.de;delete n.mix;delete n.b;delete n.ab}
+  n.ok=n.p>0&&n.k>0&&!n.bad;return n}
+function ePreview(){const n=eDraft();if(!n)return;const cl=isCl(n.t),pu=isPU(n.t);
+  document.querySelectorAll('#ekind button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===ekind));
+  $('eCt').hidden=cl;$('eCl').hidden=!cl;$('ePu').hidden=!pu;$('epL').textContent=pu?'Versement (€)':'Prime annuelle (€)';
+  if(pu){$('emE').value=dec(Math.max(n.mix.e,0));$('eWarn').hidden=!n.bad}
+  if(cl)$('eCl').textContent=`Bonus nouveau client ${ekind==='pro'?'pro':'particulier'} : ${fmt(S.cli[n.t].up)} UP comptés en ${ML[+nextM(n.d).slice(5,7)-1]}, prime de ${eur(S.cli[n.t].e)}.`;
+  if(!cl&&!n.ok){$('eUp').innerHTML='Saisis un montant valide.';$('eSave').disabled=true;return}
+  const sim=recompute(S.deals.map(x=>x.id===eid?{...n}:{...x})),me=sim.find(x=>x.id===eid);
+  let re=0;for(const x of sim){if(x.id===eid||!isPU(x.t))continue;const o=S.deals.find(y=>y.id===x.id);if(o)re+=x.pts-o.pts}
+  $('eUp').innerHTML=`<b>${fmt(me.pts)} UP</b>`+(pu?`dont ${fmt(me.ab||0)} UP d'abondement · coef ${dec(me.k,3)}`:cl?'':`${fmt(n.p)} € × ${dec(n.k)}`)+(Math.round(re)?`<br>Ajustement des autres versements PU du mois : ${re>0?'+':''}${fmt(re)} UP`:'');
+  $('eSave').disabled=false}
+function openEdit(id){const d=S.deals.find(x=>x.id===id);if(!d)return;eid=id;ekind=kd(d)||'part';
+  $('efn').value=d.fn||'';$('eln').value=d.ln||d.c||'';$('edate').value=d.d;
+  if(!isCl(d.t)){const opts=TYPES.filter(t=>!t.cl&&(t.k!=='P'||d.t==='P'));$('et').innerHTML=opts.map(t=>`<option value="${t.k}"${t.k===d.t?' selected':''}>${t.n}</option>`).join('');
+    $('ep').value=dec(d.p);$('ede').value=isPU(d.t)?dec(d.de):'';const m=d.mix||{e:100,c:0,u:0};$('emC').value=dec(m.c);$('emU').value=dec(m.u)}
+  ePreview();try{$('edlg').showModal()}catch(e){$('edlg').setAttribute('open','')}}
+$('et').addEventListener('change',()=>{const t=$('et').value;if(isPU(t)&&!(num($('ede').value)>0))$('ede').value=dec(S.pu[t]);ePreview()});
+['efn','eln','edate','ep','ede','emC','emU'].forEach(i=>$(i).addEventListener('input',ePreview));
+$('ekind').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;ekind=b.dataset.v;ePreview()});
+$('eclose').addEventListener('click',()=>$('edlg').close());$('eCancel').addEventListener('click',()=>$('edlg').close());
+$('eSave').addEventListener('click',()=>{const n=eDraft();if(!n||(!isCl(n.t)&&!n.ok))return;delete n.ok;delete n.bad;
+  const i=S.deals.findIndex(x=>x.id===eid);S.deals[i]=n;recompute(S.deals);persist();
+  Y=+n.d.slice(0,4);M=+n.d.slice(5,7)-1;$('edlg').close();render();setTimeout(center,0);toast('Affaire modifiée',false)});
+$('eDel').addEventListener('click',()=>{const i=S.deals.findIndex(x=>x.id===eid);if(i<0)return;lastDel=S.deals.splice(i,1)[0];recompute(S.deals);persist();$('edlg').close();render();toast('Affaire supprimée',true)});
 $('undo').addEventListener('click',()=>{if(lastDel){S.deals.push(lastDel);lastDel=null;recompute(S.deals);persist();render()}$('toast').style.display='none'});
 
 const dlg=$('dlg');
@@ -724,7 +785,7 @@ function buildReport(y,m){
   const cli=new Set(ds.map(d=>(nm(d).toLowerCase()||'#'+d.id)+'|'+(kd(d)||'part'))).size;
   const nx=ML[(m+1)%12]+(m===11?' '+(y+1):'');
   const ape=ts=>{const L=ds.filter(d=>ts.includes(d.t));return [sum(L,d=>d.p),L.length]};
-  const [aP,nP]=ape(['P','G','O','A','Z']),[aS,nS]=ape(['S']),[aR,nR]=ape(['R']);
+  const [aP,nP]=ape(['P','G','O','A','Z','E']),[aS,nS]=ape(['S']),[aR,nR]=ape(['R']);
   const pus=ds.filter(d=>isPU(d.t)),q=Math.floor(m/3),qUp=sumBetween(new Date(y,q*3,1),new Date(y,m+1,1)),qBase=S.omp*3;
   const pv=pay(y,m);
   const pl=(n,w)=>`${n} ${w}${n>1?'s':''}`;
@@ -734,7 +795,7 @@ function buildReport(y,m){
     ['Commission 0,3 %',eur2(up*0.003),`versée en ${nx}`],
     ['Primes nouveaux clients',eur2(sum(nwS,d=>d.e)),`clients signés en ${ML[m]}, versées en ${nx}`],
     [`Paie brute de ${ML[m]}`,eur2(pv.total),'fixe + variable versés ce mois-ci'],
-    ['APE prévoyance',eur(aP),pl(nP,'contrat')+' (GAV, OBS, AVIZEN)'],
+    ['APE prévoyance',eur(aP),pl(nP,'contrat')+' (×11)'],
     ['APE santé',eur(aS),pl(nS,'contrat')],
     ['Versements PER',eur(aR),pl(nR,'contrat')+' (×6)'],
     ['Primes uniques versées',eur(sum(pus,d=>d.p)),`dont ${fmt(sum(pus,d=>d.ab))} UP d'abondement`],

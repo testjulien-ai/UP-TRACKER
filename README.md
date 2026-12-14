@@ -35,6 +35,16 @@ Le même dépôt GitHub peut aussi être publié par :
 
 Ces trois services savent aussi publier un dépôt **privé** avec leur offre gratuite, et ils republient le site à chaque modification du dépôt.
 
+## Relevé mensuel en PDF
+
+À partir du 5 de chaque mois, à l'ouverture, l'appli affiche « Relevé de [mois] prêt » sur l'écran Suivi. Le bouton **PDF** crée le relevé du mois précédent : chiffres clés et détail de chaque affaire. Une fois le relevé créé, le bandeau disparaît jusqu'au mois suivant.
+
+Pour obtenir le relevé de n'importe quel mois : choisis le mois en haut de l'écran, puis Réglages → Mes données → **Relevé PDF de [mois]**.
+
+## Modifier une affaire
+
+Dans l'onglet Affaires, touche une affaire pour la modifier : client, particulier ou pro, date, contrat, montant, droits d'entrée et répartition fonds euros / euro croissance / UC. Les UP, l'abondement, la jauge et la paie se recalculent aussitôt. Le bouton Supprimer est aussi dans cette fenêtre.
+
 ## Sauvegarde des données
 
 Dans l'appli, va dans Réglages → Mes données :
