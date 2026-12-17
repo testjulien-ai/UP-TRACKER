@@ -595,11 +595,11 @@ function render(){
   $('arc').style.stroke=r>=MAXP?'var(--ok)':'';
 
   const lastM=view==='q'?Math.floor(M/3)*3+2:M, when=nextPay(Y,lastM);
-  if(view==='q'){const q=qBonus(Y,Math.floor(M/3));$('money').textContent=eur(q.e);$('moneyLbl').textContent='prime brute, versée en '+when}
+  if(view==='q'){const q=qBonus(Y,Math.floor(M/3));$('money').textContent=eur(q.e);$('moneyLbl').textContent=(q.hit?`${eur(q.fixe)} + 1,6 % de ${fmt(q.over)} UP, `:'prime brute, ')+'versée en '+when}
   else{$('money').textContent=eur(total*0.003);$('moneyLbl').textContent='commission brute, versée en '+when}
   const over=total-goal;$('msg').classList.toggle('ok',over>=0);
   $('msg').textContent=total<base?`Encore ${fmt(base-total)} UP pour atteindre 100 % de l'OMP.`
-    :over<0?`Encore ${fmt(-over)} UP avant 160 % pour débloquer ${eur(S.b160)}, puis 1,6 % de chaque UP${view==='m'?' (seuil calculé sur le trimestre)':''}.`
+    :over<0?`Encore ${fmt(-over)} UP avant 160 % pour débloquer ${eur(S.b160)}. Au-delà, chaque UP en plus rapporte 1,6 % (seuil du trimestre : ${fmt(S.omp*3*1.6)} UP).`
     :view==='q'?`160 % atteint : ${eur(S.b160)} + ${eur(over*0.016)} (1,6 % de ${fmt(over)} UP) versés en ${when}.`
     :`Rythme au-delà de 160 % ce mois-ci : la prime se calcule sur le trimestre entier.`;
   {const ins=S.deals.filter(d=>isCl(d.t)&&ud(d)>=A&&ud(d)<B),fut=S.deals.filter(d=>isCl(d.t)&&d.d>=A&&d.d<B&&ud(d)>=B);
