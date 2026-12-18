@@ -45,6 +45,32 @@ Pour obtenir le relevé de n'importe quel mois : choisis le mois en haut de l'é
 
 Dans l'onglet Affaires, touche une affaire pour la modifier : client, particulier ou pro, date, contrat, montant, droits d'entrée et répartition fonds euros / euro croissance / UC. Les UP, l'abondement, la jauge et la paie se recalculent aussitôt. Le bouton Supprimer est aussi dans cette fenêtre.
 
+## Synchronisation téléphone / tablette
+
+L'appli peut garder tes affaires dans un **dépôt GitHub privé** (par exemple `mes-up-donnees`), distinct de ce dépôt public. Tu retrouves alors les mêmes données sur tous tes appareils.
+
+1. **Crée le dépôt privé** sur https://github.com/new
+   - Nom : `mes-up-donnees`.
+   - Choisis **Private**.
+   - Coche **Add a README file**.
+   - Touche **Create repository**.
+2. **Crée une clé d'accès** sur https://github.com/settings/personal-access-tokens/new
+   - Token name : `Mes UP`.
+   - Expiration : 1 an. Note la date d'expiration.
+   - Repository access : **Only select repositories**, puis choisis `mes-up-donnees`.
+   - Permissions → Repository permissions → **Contents : Read and write**.
+   - Touche **Generate token**, puis copie la clé (elle commence par `github_pat_`). Ne la donne à personne.
+3. **Dans l'appli, sur chaque appareil**, va dans Réglages → Synchronisation.
+   - Dépôt privé : `testjulien-ai/mes-up-donnees`.
+   - Colle la clé.
+   - Touche **Activer la synchronisation**.
+
+Commence par l'appareil qui contient déjà tes affaires (le téléphone), puis active la synchronisation sur la tablette. Les affaires des deux appareils s'additionnent.
+
+Ensuite, tout est automatique : l'appli récupère les nouveautés à chaque ouverture et envoie chaque saisie, modification ou suppression. Sans réseau, elle continue de fonctionner et envoie les changements dès le retour de la connexion. Le point vert à côté de « Réglages » indique que tout est synchronisé.
+
+Quand la clé expire, l'appli affiche « Clé refusée ». Crée alors une nouvelle clé de la même façon, puis, dans l'appli : **Désactiver sur cet appareil**, et active de nouveau avec la nouvelle clé.
+
 ## Sauvegarde des données
 
 Dans l'appli, va dans Réglages → Mes données :

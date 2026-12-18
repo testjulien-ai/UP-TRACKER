@@ -222,6 +222,8 @@ dialog .note{margin:14px 0 0}
 #cdlg li{grid-template-columns:minmax(0,1fr) auto}
 .x{position:sticky;top:0;float:right;width:40px;height:40px;border:0;border-radius:50%;background:var(--soft);color:var(--ink);font-size:20px;cursor:pointer;z-index:1}
 [hidden]{display:none!important}
+.sdot{display:none;width:8px;height:8px;border-radius:50%;margin-left:2px}
+.sdot.ok,.sdot.busy,.sdot.err,.sdot.off{display:inline-block}.sdot.ok{background:var(--ok)}.sdot.busy{background:#d4a017}.sdot.err{background:#c2410c}.sdot.off{background:var(--mut)}
 #list li[data-e]{cursor:pointer;border-radius:12px;transition:background .15s}
 #list li[data-e]:active{background:var(--soft)}
 select{width:100%;min-height:48px;font:500 17px Manrope,system-ui,sans-serif;color:var(--ink);background:none;border:0;border-bottom:1.5px solid var(--line);border-radius:0;padding:0;outline:0;-webkit-appearance:none;appearance:none;background-image:linear-gradient(45deg,transparent 50%,currentColor 50%),linear-gradient(135deg,currentColor 50%,transparent 50%);background-position:calc(100% - 12px) 21px,calc(100% - 7px) 21px;background-size:5px 5px;background-repeat:no-repeat}
@@ -248,7 +250,7 @@ textarea.json{width:100%;min-height:110px;margin-top:10px;font:13px/1.4 ui-monos
 <body class="v-suivi">
 <div class="wrap">
 <header>
-  <div class="top"><h1>Mes UP</h1><button class="gear" id="setBtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>Réglages</button></div>
+  <div class="top"><h1>Mes UP</h1><button class="gear" id="setBtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>Réglages<span class="sdot" id="sdot"></span></button></div>
   <div class="pctl">
     <div class="ctl">
       <div class="seg2 seg" role="group" aria-label="Période"><button type="button" data-v="q" aria-pressed="true">Trimestre</button><button type="button" data-v="m" aria-pressed="false">Mois</button></div>
@@ -345,7 +347,12 @@ textarea.json{width:100%;min-height:110px;margin-top:10px;font:13px/1.4 ui-monos
 
 <dialog id="dlg">
   <h2>Réglages</h2>
-  <p class="grp" style="border:0;margin-top:8px;padding-top:0">Salaire et objectifs</p>
+  <p class="grp" style="border:0;margin-top:8px;padding-top:0">Synchronisation téléphone / tablette</p>
+  <p class="note" style="margin-top:6px" id="syInfo"></p>
+  <label for="syRepo">Dépôt privé</label><input id="syRepo" placeholder="testjulien-ai/mes-up-donnees" autocomplete="off" autocapitalize="off" spellcheck="false">
+  <div id="syTokW"><label for="syTok">Clé d'accès GitHub</label><input id="syTok" type="password" placeholder="github_pat_…" autocomplete="off" autocapitalize="off" spellcheck="false"></div>
+  <div class="dbtn"><button type="button" class="pri" id="syGo">Activer la synchronisation</button><button type="button" class="pri" id="syNow" hidden>Synchroniser maintenant</button><button type="button" id="syOff" hidden>Désactiver sur cet appareil</button></div>
+  <p class="grp">Salaire et objectifs</p>
   <label for="gFix">Fixe mensuel brut (€)</label><input id="gFix" inputmode="decimal">
   <label for="gOmp">OMP mensuelle (100 %), en UP</label><input id="gOmp" inputmode="numeric">
   <label for="gB">Prime fixe à 160 % (€)</label><input id="gB" inputmode="decimal">
@@ -442,12 +449,13 @@ const num=v=>{const x=parseFloat(String(v).replace(/\s/g,'').replace(',','.'));r
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
 const today=()=>iso(new Date());
-const fix=s=>{s.abMode='marg';(s.deals||[]).forEach(d=>{if(isPU(d.t)){if(d.b==null)d.b=d.p*d.k;if(!d.mix)d.mix={e:100,c:0,u:0}}});if(!s.pu)s.pu={U:3.85,V:4.85};if((s.v||0)<2){s.v=2;s.cli={C:{up:3000,e:60},Q:{up:6000,e:180}};(s.deals||[]).forEach(d=>{if(d.t==='C'||d.t==='Q'){const c=s.cli[d.t];d.pts=c.up;d.e=c.e;if(!d.kind)d.kind=d.t==='Q'?'pro':'part'}})}if(s.coef&&s.coef.S===7.5){s.coef.S=6.8;(s.deals||[]).forEach(d=>{if(d.t==='S'&&d.k===7.5){d.k=6.8;d.pts=d.p*6.8}})}if(!s.omp)s.omp=54000;if(!(s.b160>=0))s.b160=1600;if(!(s.fixe>0)||s.fixe===1800||s.fixe===1809.3)s.fixe=1809;if(!s.cli)s.cli={C:{up:3000,e:60},Q:{up:6000,e:180}};delete s.goal;return s};
+const fix=s=>{if(!s.del||typeof s.del!=='object')s.del={};s.abMode='marg';(s.deals||[]).forEach(d=>{if(isPU(d.t)){if(d.b==null)d.b=d.p*d.k;if(!d.mix)d.mix={e:100,c:0,u:0}}});if(!s.pu)s.pu={U:3.85,V:4.85};if((s.v||0)<2){s.v=2;s.cli={C:{up:3000,e:60},Q:{up:6000,e:180}};(s.deals||[]).forEach(d=>{if(d.t==='C'||d.t==='Q'){const c=s.cli[d.t];d.pts=c.up;d.e=c.e;if(!d.kind)d.kind=d.t==='Q'?'pro':'part'}})}if(s.coef&&s.coef.S===7.5){s.coef.S=6.8;(s.deals||[]).forEach(d=>{if(d.t==='S'&&d.k===7.5){d.k=6.8;d.pts=d.p*6.8}})}if(!s.omp)s.omp=54000;if(!(s.b160>=0))s.b160=1600;if(!(s.fixe>0)||s.fixe===1800||s.fixe===1809.3)s.fixe=1809;if(!s.cli)s.cli={C:{up:3000,e:60},Q:{up:6000,e:180}};delete s.goal;return s};
 
 try{const l=JSON.parse(localStorage.getItem(KEY));if(l&&l.deals){S=fix(l);recompute(S.deals)}}catch(e){}
 
 function persist(){
   try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
+  syKick();
   if(ref){const snap=JSON.parse(JSON.stringify(S));saving=saving.then(()=>ref.set(snap)).catch(()=>{})}
 }
 
@@ -672,7 +680,7 @@ $('cclose').addEventListener('click',()=>$('cdlg').close());
 $('add').addEventListener('click',()=>{
   const nw=$('isNew').checked,valid=lines.filter(l=>{const p=num(l.p);return p>0&&coefOf(l.t,isPU(l.t)?num(l.de):0)>0});
   if(!valid.length&&!nw)return;if(valid.some(l=>isPU(l.t)&&mixOf(l).bad))return;
-  const base={fn:$('fn').value.trim().slice(0,40),ln:$('ln').value.trim().slice(0,40),kind,d:$('date').value||today()};
+  const base={fn:$('fn').value.trim().slice(0,40),ln:$('ln').value.trim().slice(0,40),kind,d:$('date').value||today(),u:Date.now()};
   let id=Date.now(),e=0;const old=new Map(S.deals.map(d=>[d.id,d.pts])),added=[];
   for(const l of valid){const p=num(l.p);
     if(isPU(l.t)){const de=num(l.de),k=coefOf(l.t,de),m=mixOf(l);added.push({...base,id:id++,t:l.t,p,k,b:p*k,de,mix:{e:m.e,c:m.c,u:m.u}})}
@@ -688,7 +696,7 @@ $('add').addEventListener('click',()=>{
 $('list').addEventListener('click',e=>{
   const b=e.target.closest('.del');if(!b){const li=e.target.closest('li[data-e]');if(li)openEdit(+li.dataset.e);return}
   const i=S.deals.findIndex(d=>String(d.id)===b.dataset.id);if(i<0)return;
-  lastDel=S.deals.splice(i,1)[0];recompute(S.deals);persist();render();toast('Affaire supprimée',true);
+  lastDel=S.deals.splice(i,1)[0];S.del[lastDel.id]=Date.now();recompute(S.deals);persist();render();toast('Affaire supprimée',true);
 });
 /* modification d'une affaire */
 let eid=null,ekind='part';
@@ -719,10 +727,10 @@ $('et').addEventListener('change',()=>{const t=$('et').value;if(isPU(t)&&!(num($
 $('ekind').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;ekind=b.dataset.v;ePreview()});
 $('eclose').addEventListener('click',()=>$('edlg').close());$('eCancel').addEventListener('click',()=>$('edlg').close());
 $('eSave').addEventListener('click',()=>{const n=eDraft();if(!n||(!isCl(n.t)&&!n.ok))return;delete n.ok;delete n.bad;
-  const i=S.deals.findIndex(x=>x.id===eid);S.deals[i]=n;recompute(S.deals);persist();
+  const i=S.deals.findIndex(x=>x.id===eid);n.u=Date.now();S.deals[i]=n;recompute(S.deals);persist();
   Y=+n.d.slice(0,4);M=+n.d.slice(5,7)-1;$('edlg').close();render();setTimeout(center,0);toast('Affaire modifiée',false)});
-$('eDel').addEventListener('click',()=>{const i=S.deals.findIndex(x=>x.id===eid);if(i<0)return;lastDel=S.deals.splice(i,1)[0];recompute(S.deals);persist();$('edlg').close();render();toast('Affaire supprimée',true)});
-$('undo').addEventListener('click',()=>{if(lastDel){S.deals.push(lastDel);lastDel=null;recompute(S.deals);persist();render()}$('toast').style.display='none'});
+$('eDel').addEventListener('click',()=>{const i=S.deals.findIndex(x=>x.id===eid);if(i<0)return;lastDel=S.deals.splice(i,1)[0];S.del[lastDel.id]=Date.now();recompute(S.deals);persist();$('edlg').close();render();toast('Affaire supprimée',true)});
+$('undo').addEventListener('click',()=>{if(lastDel){delete S.del[lastDel.id];lastDel.u=Date.now();S.deals.push(lastDel);lastDel=null;recompute(S.deals);persist();render()}$('toast').style.display='none'});
 
 const dlg=$('dlg');
 $('setBtn').addEventListener('click',()=>{
@@ -733,7 +741,7 @@ $('cancel').addEventListener('click',()=>dlg.close());
 $('save').addEventListener('click',()=>{
   const fx=num($('gFix').value),g=num($('gOmp').value),p=num($('cP').value),s=num($('cS').value),r=num($('cR').value);
   if(fx>0)S.fixe=fx;{const a=num($('uPer').value),b=num($('uAv').value);if(a>0)S.pu.U=a;if(b>0)S.pu.V=b}{const v=num($('gB').value);if(v>=0)S.b160=v}{const v=['cCu','cCe','cQu','cQe'].map(i=>num($(i).value));if(v[0]>=0)S.cli.C.up=v[0];if(v[1]>=0)S.cli.C.e=v[1];if(v[2]>=0)S.cli.Q.up=v[2];if(v[3]>=0)S.cli.Q.e=v[3];}if(g>0)S.omp=g;if(p>0)S.coef.P=p;if(s>0)S.coef.S=s;if(r>0)S.coef.R=r;
-  recompute(S.deals);persist();render();dlg.close();
+  S.su=Date.now();recompute(S.deals);persist();render();dlg.close();
 });
 
 $('date').value=today();
@@ -862,7 +870,7 @@ function importData(txt){
   let d;try{d=JSON.parse(txt)}catch(e){$('dmsg').textContent='Ce texte ne contient pas de données valides.';return}
   if(!d||!Array.isArray(d.deals)||!d.coef){$('dmsg').textContent='Ce fichier ne contient pas de données Mes UP.';return}
   if(S.deals.length&&!confirm(`Remplacer les ${S.deals.length} affaires actuelles par les ${d.deals.length} affaires importées ?`))return;
-  S=fix(d);recompute(S.deals);persist();render();renderLines();bkShow();$('dmsg').textContent=`${S.deals.length} affaires importées.`;
+  S=fix(d);forcePush=true;recompute(S.deals);persist();render();renderLines();bkShow();$('dmsg').textContent=`${S.deals.length} affaires importées.`;
   $('pasteIn').value='';$('pasteIn').hidden=true;$('pasteGo').hidden=true;
 }
 $('bkSave').addEventListener('click',async()=>{if(await saveFile(`mes-up-sauvegarde-${stamp()}.json`,JSON.stringify(S,null,1),'application/json')){try{localStorage.setItem(KEY+'-bk',new Date().toISOString())}catch(e){}bkShow();$('dmsg').textContent='Sauvegarde créée.'}});
@@ -891,7 +899,83 @@ $('relX').addEventListener('click',()=>{relLater=true;relCheck()});
 $('pdfBtn').addEventListener('click',async()=>{if(await relDownload(Y,M))$('dmsg').textContent=`Relevé de ${ML[M]} ${Y} créé.`});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)relCheck()});
 relCheck();
-$('setBtn').addEventListener('click',()=>{bkShow();$('dmsg').textContent='';$('pdfBtn').textContent=`Relevé PDF de ${ML[M]} ${Y}`});
+/* ---------- synchronisation GitHub (dépôt privé) ---------- */
+var SY=(function(){try{return JSON.parse(localStorage.getItem(KEY+'-sync'))||{}}catch(e){return{}}})(),syncBusy=false,syncAgain=false,syncTimer=null,forcePush=false;
+function sySave(){try{localStorage.setItem(KEY+'-sync',JSON.stringify(SY))}catch(e){}}
+function syOn(){return !!(SY&&SY.repo&&SY.token)}
+function syKick(){if(!syOn())return;clearTimeout(syncTimer);syncTimer=setTimeout(syncNow,1500)}
+function b64e(str){const u=new TextEncoder().encode(str);let s='';for(let i=0;i<u.length;i+=0x8000)s+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));return btoa(s)}
+function b64d(b){const s=atob(String(b).replace(/\s/g,''));const u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return new TextDecoder().decode(u)}
+function canon(v){if(Array.isArray(v))return '['+v.map(canon).join(',')+']';if(v&&typeof v==='object')return '{'+Object.keys(v).sort().map(k=>JSON.stringify(k)+':'+canon(v[k])).join(',')+'}';return JSON.stringify(v===undefined?null:v)}
+function stateKey(s){const c=JSON.parse(JSON.stringify(s));c.deals=(c.deals||[]).slice().sort((a,b)=>a.id-b.id);return canon(c)}
+async function gh(path,opt){opt=opt||{};return fetch('https://api.github.com/repos/'+SY.repo+path,{method:opt.method||'GET',body:opt.body,cache:'no-store',
+  headers:Object.assign({'Accept':'application/vnd.github+json','Authorization':'Bearer '+SY.token,'X-GitHub-Api-Version':'2022-11-28'},opt.body?{'Content-Type':'application/json'}:{})})}
+function mergeState(L,R){
+  const del=Object.assign({},R.del||{});for(const k in (L.del||{}))del[k]=Math.max(del[k]||0,L.del[k]);
+  const m=new Map();for(const d of [...(R.deals||[]),...(L.deals||[])]){const o=m.get(d.id);if(!o||(d.u||0)>=(o.u||0))m.set(d.id,d)}
+  const deals=[...m.values()].filter(d=>!(del[d.id]&&del[d.id]>=(d.u||0)));
+  const base=(R.su||0)>(L.su||0)?R:L;
+  return fix(Object.assign(JSON.parse(JSON.stringify(base)),{deals:JSON.parse(JSON.stringify(deals)),del}));
+}
+function syState(st){const dot=$('sdot');if(dot)dot.className='sdot '+(syOn()?st:'');
+  const t=SY.last?new Date(SY.last).toLocaleString('fr-FR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'';
+  const msg=!syOn()?"Non activée sur cet appareil. Tes affaires restent seulement dans cet appareil."
+    :st==='busy'?'Synchronisation en cours…'
+    :st==='off'?'Hors ligne : tes changements seront envoyés dès le retour du réseau.'
+    :st==='err'?(SY.err||'Erreur de synchronisation.')
+    :`Synchronisé${t?' le '+t:''} · ${S.deals.length} affaire${S.deals.length>1?'s':''} · dépôt ${SY.repo}`;
+  if($('syInfo')){$('syInfo').textContent=msg;$('syInfo').style.color=st==='err'&&syOn()?'#c2410c':''}
+  const on=syOn();if($('syGo')){$('syGo').hidden=on;$('syTokW').hidden=on;$('syNow').hidden=!on;$('syOff').hidden=!on;$('syRepo').readOnly=on;if(on)$('syRepo').value=SY.repo}}
+async function syncNow(){
+  if(!syOn())return;if(!navigator.onLine){syState('off');return}
+  if(syncBusy){syncAgain=true;return}syncBusy=true;syState('busy');
+  try{
+    let done=false;
+    for(let attempt=0;attempt<4&&!done;attempt++){
+      const r=await gh('/contents/data.json');let remote=null,sha=null;
+      if(r.status===200){const j=await r.json();sha=j.sha;remote=JSON.parse(b64d(j.content))}
+      else if(r.status!==404)throw r;
+      const next=(remote&&!forcePush)?mergeState(S,remote):S;
+      if(stateKey(next)!==stateKey(S)){S=next;recompute(S.deals);try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}render()}
+      if(forcePush||!remote||stateKey(S)!==stateKey(remote)){
+        const p=await gh('/contents/data.json',{method:'PUT',body:JSON.stringify(Object.assign({message:'Mes UP : mise à jour des affaires',content:b64e(JSON.stringify(S))},sha?{sha}:{}))});
+        if(p.status===409||p.status===422)continue;
+        if(!p.ok)throw p;
+      }
+      done=true;
+    }
+    if(!done)throw {status:409};
+    forcePush=false;SY.last=Date.now();SY.err='';sySave();syState('ok');
+  }catch(e){const st=e&&e.status;
+    SY.err=st===401?'Clé refusée : elle est incorrecte ou a expiré. Désactive puis réactive avec une nouvelle clé.'
+      :st===404?'Dépôt introuvable : vérifie son nom (identifiant/dépôt) et que la clé y a accès.'
+      :st===403?'Accès refusé : la clé doit avoir le droit « Contents : Read and write » sur ce dépôt.'
+      :st===409?'Conflit répété avec un autre appareil : réessaie dans un instant.'
+      :'Connexion à GitHub impossible pour le moment. Nouvel essai à la prochaine ouverture.';
+    sySave();syState(navigator.onLine?'err':'off')}
+  finally{syncBusy=false;if(syncAgain){syncAgain=false;setTimeout(syncNow,300)}}
+}
+$('syGo').addEventListener('click',async()=>{
+  let repo=$('syRepo').value.trim().replace(/^https?:\/\/github\.com\//i,'').replace(/\.git$/,'').replace(/\/+$/,'');const tok=$('syTok').value.trim();
+  if(!/^[\w.-]+\/[\w.-]+$/.test(repo)){$('syInfo').textContent='Indique le dépôt sous la forme identifiant/nom, par exemple testjulien-ai/mes-up-donnees.';return}
+  if(tok.length<20){$('syInfo').textContent="Colle la clé d'accès GitHub (elle commence par github_pat_).";return}
+  if(!navigator.onLine){$('syInfo').textContent='Connecte-toi à internet pour activer la synchronisation.';return}
+  $('syInfo').textContent='Vérification du dépôt…';
+  try{const r=await fetch('https://api.github.com/repos/'+repo,{cache:'no-store',headers:{'Accept':'application/vnd.github+json','Authorization':'Bearer '+tok}});
+    if(r.status===401){$('syInfo').textContent='Clé refusée : vérifie que tu as collé la clé complète.';return}
+    if(!r.ok){$('syInfo').textContent='Dépôt introuvable avec cette clé : vérifie son nom et que la clé donne accès à ce dépôt.';return}
+    const j=await r.json();
+    if(!j.private){$('syInfo').textContent="Ce dépôt est public : tes affaires seraient visibles par tous. Choisis un dépôt privé.";return}
+  }catch(e){$('syInfo').textContent='Connexion à GitHub impossible. Réessaie dans un instant.';return}
+  SY={repo,token:tok};sySave();$('syTok').value='';await syncNow();
+});
+$('syNow').addEventListener('click',()=>syncNow());
+$('syOff').addEventListener('click',()=>{if(!confirm("Désactiver la synchronisation sur cet appareil ? Tes affaires restent dans l'appareil et dans le dépôt."))return;SY={};sySave();syState('')});
+window.addEventListener('online',()=>syncNow());
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)syncNow()});
+syState(SY.err?'err':'ok');if(syOn())syncNow();
+
+$('setBtn').addEventListener('click',()=>{bkShow();syState(!navigator.onLine?'off':SY.err?'err':(syncBusy?'busy':'ok'));$('dmsg').textContent='';$('pdfBtn').textContent=`Relevé PDF de ${ML[M]} ${Y}`});
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
